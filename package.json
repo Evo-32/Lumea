@@ -1,0 +1,20 @@
+{
+  "name": "lumea",
+  "private": true,
+  "version": "0.2.0",
+  "description": "LUMEA Skincare — Next.js storefront + NestJS API",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c magenta,cyan \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
+    "dev:web": "npm run dev -w apps/web",
+    "dev:api": "npm run dev -w apps/api",
+    "build": "npm run build -w apps/api && npm run build -w apps/web",
+    "seed": "npm run seed -w apps/api",
+    "demo": "concurrently -n api,web -c magenta,cyan \"npm run demo -w apps/api\" \"npm run dev -w apps/web\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0"
+  }
+}

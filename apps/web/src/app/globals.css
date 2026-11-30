@@ -1,0 +1,231 @@
+@import 'tailwindcss';
+
+/* Dark mode is driven by the `dark` class on <html> (set by the accessibility panel / system setting). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   LUMEA design tokens (from the Figma file)
+   Light values live on :root, dark values on .dark — components only use
+   the Tailwind names below (bg-card, text-ink, text-accent…), so every
+   screen switches theme automatically.
+   ------------------------------------------------------------------ */
+:root {
+  --lm-bg: #fbf8fe;
+  --lm-surface: #f5f2f8;
+  --lm-surface-2: #f0edf3;
+  --lm-card: #ffffff;
+  --lm-ink: #1b1b1f;
+  --lm-muted: #4b444f;
+  --lm-subtle: #7a7280;
+  --lm-line: #e4e1e7;
+  --lm-primary: #532a75;       /* deep plum: banners, badges, filled pills */
+  --lm-primary-600: #6c428e;   /* buttons */
+  --lm-accent: #532a75;        /* plum text accents (prices, links) */
+  --lm-secondary: #6d4d7f;
+  --lm-lilac: #eac4fe;
+  --lm-lilac-soft: #f4d9ff;
+  --lm-tint: rgb(234 196 254 / 0.22);  /* soft lilac fill */
+  --lm-star: #c08a2e;
+  --lm-shadow: 0 1px 2px rgb(27 27 31 / 0.04), 0 4px 16px -8px rgb(83 42 117 / 0.12);
+  --lm-art-bg-1: #ffffff;      /* placeholder illustrations */
+  --lm-art-bg-2: #f5f2f8;
+  --lm-art-bg-3: #eadcf3;
+  --lm-chart: #6c428e;          /* single-series charts (validated vs white) */
+  --lm-chart-grid: #ece9ef;
+  color-scheme: light;
+}
+
+.dark {
+  --lm-bg: #131016;
+  --lm-surface: #1a161e;
+  --lm-surface-2: #221d27;
+  --lm-card: #1e1a23;
+  --lm-ink: #f2edf6;
+  --lm-muted: #c9c1cf;
+  --lm-subtle: #9d94a4;
+  --lm-line: #352e3b;
+  --lm-primary: #5b3381;
+  --lm-primary-600: #7a4ea0;
+  --lm-accent: #dcbcf5;
+  --lm-secondary: #d3b6e6;
+  --lm-lilac: #4a2f60;
+  --lm-lilac-soft: #f4d9ff;
+  --lm-tint: rgb(220 188 245 / 0.1);
+  --lm-star: #e0ad52;
+  --lm-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --lm-art-bg-1: #2a2330;
+  --lm-art-bg-2: #221d27;
+  --lm-art-bg-3: #352a40;
+  --lm-chart: #a77fcb;          /* stepped for the dark surface (validated) */
+  --lm-chart-grid: #2c2631;
+  color-scheme: dark;
+}
+
+/* High contrast (accessibility panel) */
+[data-contrast='high'] {
+  --lm-muted: var(--lm-ink);
+  --lm-subtle: var(--lm-ink);
+  --lm-line: #8a8290;
+}
+.dark[data-contrast='high'] {
+  --lm-line: #8f8796;
+}
+
+@theme inline {
+  --color-bg: var(--lm-bg);
+  --color-surface: var(--lm-surface);
+  --color-surface-2: var(--lm-surface-2);
+  --color-card: var(--lm-card);
+  --color-ink: var(--lm-ink);
+  --color-muted: var(--lm-muted);
+  --color-subtle: var(--lm-subtle);
+  --color-line: var(--lm-line);
+  --color-primary: var(--lm-primary);
+  --color-primary-600: var(--lm-primary-600);
+  --color-accent: var(--lm-accent);
+  --color-secondary: var(--lm-secondary);
+  --color-lilac: var(--lm-lilac);
+  --color-lilac-soft: var(--lm-lilac-soft);
+  --color-tint: var(--lm-tint);
+  --color-star: var(--lm-star);
+  --color-chart: var(--lm-chart);
+  --color-chart-grid: var(--lm-chart-grid);
+
+  --shadow-soft: var(--lm-shadow);
+}
+
+@theme {
+  --font-display: 'Playfair Display Variable', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+
+  /* rem-based so the "text size" setting scales everything */
+  --text-2xs: 0.6875rem;   /* 11px eyebrows */
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.125rem;
+  --text-13: 0.8125rem;
+  --text-13--line-height: 1.375rem;
+
+  --radius-card: 1.75rem;  /* product cards */
+  --radius-tile: 1.5rem;   /* image wells, panels */
+  --radius-panel: 1.25rem; /* banners */
+
+  --container-page: 76rem; /* 1216px content width */
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    text-size-adjust: 100%;
+  }
+  html[data-text='lg'] {
+    font-size: 112.5%;
+  }
+  html[data-text='xl'] {
+    font-size: 125%;
+  }
+  html[data-font='readable'] {
+    --font-sans: 'Atkinson Hyperlegible', system-ui, sans-serif;
+    --font-display: 'Atkinson Hyperlegible', system-ui, sans-serif;
+    letter-spacing: 0.01em;
+  }
+  html[data-links='underline'] a:not(.btn, [class*='btn-'], [data-nav]) {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  body {
+    @apply bg-bg font-sans text-[0.9375rem] leading-relaxed text-ink;
+    overflow-x: clip; /* never scroll sideways on phones */
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    @apply bg-lilac text-ink;
+  }
+  :focus-visible {
+    @apply rounded-md outline-2 outline-offset-2 outline-primary-600;
+  }
+  button:not(:disabled),
+  [role='button'] {
+    cursor: pointer;
+  }
+}
+
+/* Respect "reduce motion" from the OS or from the accessibility panel */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+html[data-motion='reduce'] {
+  scroll-behavior: auto;
+}
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* ---------- Reusable pieces ---------- */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap
+    transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-(--container-page) px-5 sm:px-8 lg:px-10;
+}
+
+@utility section {
+  @apply py-14 md:py-20;
+}
+
+@layer components {
+  .eyebrow {
+    @apply text-2xs font-bold tracking-[0.12em] uppercase;
+  }
+  .btn-primary {
+    @apply btn bg-primary-600 text-white hover:bg-primary;
+  }
+  .btn-soft {
+    @apply btn border border-line bg-tint text-secondary hover:border-primary-600/40;
+  }
+  .btn-light {
+    @apply btn bg-lilac-soft text-[#532a75] hover:bg-white;
+  }
+  .btn-outline {
+    @apply btn border border-line bg-card text-ink hover:border-primary-600 hover:text-accent;
+  }
+  .field {
+    @apply w-full rounded-xl border border-line bg-card px-4 py-3 text-sm text-ink transition-colors
+      placeholder:text-subtle focus:border-primary-600 focus:outline-none;
+  }
+  .label {
+    @apply mb-2 block text-xs font-semibold tracking-wide text-muted;
+  }
+  .card {
+    @apply rounded-tile border border-line/60 bg-card p-6 shadow-soft md:p-8;
+  }
+  .h-display {
+    @apply font-display font-medium tracking-tight;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-xs font-medium text-muted;
+  }
+}
