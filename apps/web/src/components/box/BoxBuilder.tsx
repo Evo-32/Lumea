@@ -39,20 +39,17 @@ export function BoxBuilder({ products }: { products: Product[] }) {
       <ol className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-1 md:grid md:grid-cols-4 md:overflow-visible">
         {steps.map((label, i) => {
           const n = i + 1;
-          const done = n < step;
+          const done = n < step && (n > 1 || complete);
           const current = n === step;
-          const locked = n > 1 && !complete;
           return (
             <li key={label} className="min-w-[12rem] flex-1">
               <button
                 type="button"
-                disabled={locked}
                 onClick={() => goTo(n)}
                 aria-current={current ? 'step' : undefined}
                 className={clsx(
                   'flex w-full items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition-colors',
                   current ? 'border-primary-600 bg-card shadow-soft' : 'border-line/70 bg-surface hover:border-primary-600/40',
-                  locked && 'cursor-not-allowed opacity-60',
                 )}
               >
                 <span
@@ -276,12 +273,17 @@ export function BoxBuilder({ products }: { products: Product[] }) {
               <span />
             )}
             {step < 4 ? (
-              <button type="button" onClick={() => goTo(step + 1)} disabled={!complete} className="btn-primary px-6">
-                {complete ? t('common.continue') : t('box.needMore', { n: GIFT_BOX_SIZE - chosen.length })} <ArrowRight className="h-4 w-4" />
+              <button type="button" onClick={() => goTo(step + 1)} className="btn-primary px-6">
+                {t('common.continue')} <ArrowRight className="h-4 w-4" />
+              </button>
+            ) : complete ? (
+              <button type="button" onClick={toCheckout} className="btn-primary px-6">
+                {t('box.proceed')} <ArrowRight className="h-4 w-4" />
               </button>
             ) : (
-              <button type="button" onClick={toCheckout} disabled={!complete} className="btn-primary px-6">
-                {t('box.proceed')} <ArrowRight className="h-4 w-4" />
+              // Box not full yet: send them back to finish choosing products
+              <button type="button" onClick={() => goTo(1)} className="btn-primary px-6">
+                {t('box.needMore', { n: GIFT_BOX_SIZE - chosen.length })} <ArrowRight className="h-4 w-4" />
               </button>
             )}
           </div>
@@ -330,8 +332,8 @@ export function BoxBuilder({ products }: { products: Product[] }) {
               <dd className="font-display text-xl text-accent">{formatPrice(subtotal + delivery)}</dd>
             </div>
           </dl>
-          <button type="button" onClick={toCheckout} disabled={!complete} className="btn-primary w-full py-3">
-            {t('box.proceed')} <ArrowRight className="h-4 w-4" />
+          <button type="button" onClick={complete ? toCheckout : () => goTo(1)} className="btn-primary w-full py-3">
+            {complete ? t('box.proceed') : t('box.needMore', { n: GIFT_BOX_SIZE - chosen.length })} <ArrowRight className="h-4 w-4" />
           </button>
           <Link href="/shop" className="btn-outline w-full">
             {t('box.keepBrowsing')}

@@ -118,8 +118,13 @@
   html {
     -webkit-font-smoothing: antialiased;
     scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
     text-size-adjust: 100%;
+  }
+  /* Keep #anchor jumps clear of the sticky header. This is set on the targets, not as
+     scroll-padding on <html>: that made Chrome scroll the page up on every keystroke in
+     the header search, because the input sits inside the padded zone. */
+  [id] {
+    scroll-margin-top: 6rem;
   }
   html[data-text='lg'] {
     font-size: 112.5%;

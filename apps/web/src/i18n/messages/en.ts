@@ -31,6 +31,9 @@ const en = {
   header: {
     search: 'Search botanical rituals...',
     searchLabel: 'Search products',
+    suggestions: 'Suggested products',
+    noResults: 'No products match "{q}"',
+    viewAll: 'See all results for "{q}"',
     language: 'Language',
     accessibility: 'Accessibility & comfort',
     bagCount: 'Shopping bag, {count} items',

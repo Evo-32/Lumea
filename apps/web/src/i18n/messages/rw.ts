@@ -32,6 +32,9 @@ const rw: Messages = {
   header: {
     search: 'Shakisha ibicuruzwa...',
     searchLabel: 'Shakisha ibicuruzwa',
+    suggestions: 'Ibicuruzwa byatoranyijwe',
+    noResults: 'Nta gicuruzwa gihuye na "{q}"',
+    viewAll: 'Reba ibisubizo byose bya "{q}"',
     language: 'Ururimi',
     accessibility: 'Korohereza abakoresha',
     bagCount: 'Igitebo, ibintu {count}',

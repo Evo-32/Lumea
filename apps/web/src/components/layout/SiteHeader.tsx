@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
-import { Heart, LayoutDashboard, Menu, PersonStanding, Search, ShoppingBag, Sparkles, User, X } from 'lucide-react';
+import { Heart, LayoutDashboard, Menu, PersonStanding, ShoppingBag, Sparkles, User, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { usePreferences } from '@/context/PreferencesContext';
 import { useStore } from '@/context/StoreContext';
@@ -12,17 +12,17 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { NAV_LINKS } from '@/lib/config';
 import { Logo } from '@/components/ui/Logo';
 import { LanguageMenu } from './LanguageMenu';
+import { SearchBox } from './SearchBox';
 
 export function SiteHeader() {
   const pathname = usePathname();
   const params = useSearchParams();
-  const router = useRouter();
   const { t } = useI18n();
   const { cartCount, wishlist } = useStore();
   const { user } = useAuth();
   const { setPanelOpen } = usePreferences();
   const [open, setOpen] = useState(false);
-  const [q, setQ] = useState(params.get('q') ?? '');
+  const q = pathname === '/shop' ? (params.get('q') ?? '') : '';
 
   useEffect(() => setOpen(false), [pathname, params]);
 
@@ -32,11 +32,6 @@ export function SiteHeader() {
     if (path === '/shop') return pathname === '/shop' && !params.get('category');
     if (path === '/') return pathname === '/';
     return pathname.startsWith(path);
-  };
-
-  const onSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    router.push(q.trim() ? `/shop?q=${encodeURIComponent(q.trim())}` : '/shop');
   };
 
   const iconBtn = 'relative grid h-10 w-10 place-items-center rounded-full text-ink transition-colors hover:bg-surface hover:text-accent';
@@ -49,16 +44,7 @@ export function SiteHeader() {
           <Logo />
 
           <div className="flex items-center gap-0.5 sm:gap-1.5">
-            <form onSubmit={onSearch} role="search" className="mr-2 hidden items-center gap-2.5 rounded-full border border-line bg-card px-4 py-2.5 lg:flex">
-              <Search className="h-4 w-4 text-subtle" aria-hidden />
-              <input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder={t('header.search')}
-                aria-label={t('header.searchLabel')}
-                className="w-56 bg-transparent text-13 placeholder:text-subtle focus:outline-none xl:w-64"
-              />
-            </form>
+            <SearchBox key={`d-${q}`} initial={q} className="mr-2 hidden lg:block" inputClassName="w-56 text-13 xl:w-64" />
 
             <LanguageMenu />
             <button type="button" onClick={() => setPanelOpen(true)} aria-label={t('header.accessibility')} className={clsx(iconBtn, 'hidden sm:grid')}>
@@ -93,18 +79,9 @@ export function SiteHeader() {
         {/* Mobile menu */}
         {open && (
           <nav className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line bg-bg lg:hidden" aria-label={t('nav.menu')}>
-            <form onSubmit={onSearch} role="search" className="container-page pt-5">
-              <div className="flex items-center gap-2.5 rounded-full border border-line bg-card px-4 py-3">
-                <Search className="h-4 w-4 text-subtle" aria-hidden />
-                <input
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder={t('header.search')}
-                  aria-label={t('header.searchLabel')}
-                  className="w-full bg-transparent text-sm focus:outline-none"
-                />
-              </div>
-            </form>
+            <div className="container-page pt-5">
+              <SearchBox initial={q} inputClassName="w-full text-sm" />
+            </div>
             <ul className="container-page grid grid-cols-2 gap-1.5 py-5 text-sm font-medium">
               {NAV_LINKS.map((l) => (
                 <li key={l.href}>

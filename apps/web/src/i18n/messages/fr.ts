@@ -28,6 +28,9 @@ const fr: Messages = {
   header: {
     search: 'Rechercher un rituel botanique...',
     searchLabel: 'Rechercher des produits',
+    suggestions: 'Produits suggérés',
+    noResults: 'Aucun produit ne correspond à « {q} »',
+    viewAll: 'Voir tous les résultats pour « {q} »',
     language: 'Langue',
     accessibility: 'Confort & accessibilité',
     bagCount: 'Panier, {count} articles',
