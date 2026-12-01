@@ -238,8 +238,9 @@ export interface Dashboard {
   recentInvoices: Invoice[];
 }
 
-export function adminApi(adminKey: string) {
-  const headers = { 'x-admin-key': adminKey };
+/** Admin endpoints. Pass the signed-in admin's login token. */
+export function adminApi(token: string) {
+  const headers = { Authorization: `Bearer ${token}` };
   const q = (from?: string, to?: string) => new URLSearchParams(Object.entries({ from, to }).filter(([, v]) => v) as [string, string][]).toString();
   return {
     ping: () => apiFetch<{ ok: boolean }>('/admin/ping', { headers, cache: 'no-store' }),

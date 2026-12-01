@@ -1,24 +1,32 @@
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { timingSafeEqual } from 'crypto';
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
+import type { AuthUser } from '../auth/auth.guard';
+import { AuthService } from '../auth/auth.service';
 
 /**
- * Simple shared-key protection for the admin endpoints: send the key in the
- * "x-admin-key" header. Fine for a small team; replace with staff accounts and roles later.
+ * Admin endpoints: the caller must be signed in (Authorization: Bearer <token>)
+ * as the admin account set by ADMIN_EMAIL in .env.
  */
 @Injectable()
 export class AdminGuard implements CanActivate {
-  constructor(private readonly config: ConfigService) {}
+  constructor(
+    private readonly jwt: JwtService,
+    private readonly auth: AuthService,
+  ) {}
 
-  canActivate(ctx: ExecutionContext): boolean {
-    const expected =
-      this.config.get<string>('ADMIN_API_KEY') ?? (process.env.NODE_ENV === 'production' ? undefined : 'change-me-admin-key');
-    if (!expected) throw new ForbiddenException('Admin access is not configured (set ADMIN_API_KEY)');
-    const given = ctx.switchToHttp().getRequest<Request>().header('x-admin-key') ?? '';
-    const a = Buffer.from(given);
-    const b = Buffer.from(expected);
-    if (a.length !== b.length || !timingSafeEqual(a, b)) throw new ForbiddenException('Wrong admin key');
+  async canActivate(ctx: ExecutionContext): Promise<boolean> {
+    const req = ctx.switchToHttp().getRequest<Request & { user?: AuthUser }>();
+    const [type, token] = req.headers.authorization?.split(' ') ?? [];
+    if (type !== 'Bearer' || !token) throw new UnauthorizedException('Please sign in');
+    let user: AuthUser;
+    try {
+      user = await this.jwt.verifyAsync<AuthUser>(token);
+    } catch {
+      throw new UnauthorizedException('Your session has expired. Please sign in again');
+    }
+    if (!this.auth.isAdmin(user.email)) throw new ForbiddenException('This account does not have admin access');
+    req.user = user;
     return true;
   }
 }

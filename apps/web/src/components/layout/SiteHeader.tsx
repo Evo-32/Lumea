@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
-import { Heart, Menu, PersonStanding, Search, ShoppingBag, Sparkles, User, X } from 'lucide-react';
+import { Heart, LayoutDashboard, Menu, PersonStanding, Search, ShoppingBag, Sparkles, User, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { usePreferences } from '@/context/PreferencesContext';
 import { useStore } from '@/context/StoreContext';
@@ -72,6 +72,11 @@ export function SiteHeader() {
               <ShoppingBag className="h-[18px] w-[18px]" />
               <Badge count={cartCount} strong />
             </Link>
+            {user?.isAdmin && (
+              <Link href="/admin" aria-label="Business dashboard" title="Business dashboard" className={iconBtn}>
+                <LayoutDashboard className="h-[18px] w-[18px]" />
+              </Link>
+            )}
             <Link
               href="/account"
               aria-label={user ? `${t('nav.account')}: ${user.name}` : t('header.signIn')}

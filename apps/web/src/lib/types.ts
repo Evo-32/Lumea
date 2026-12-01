@@ -113,4 +113,6 @@ export interface User {
   email: string;
   name: string;
   phone: string | null;
+  /** True only for the admin account (ADMIN_EMAIL in apps/api/.env). */
+  isAdmin?: boolean;
 }

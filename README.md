@@ -91,7 +91,7 @@ DB_SYNCHRONIZE=false   # use TypeORM migrations in production
 
 ## Business dashboard: http://localhost:3000/admin
 
-Sign in with the admin key (`ADMIN_API_KEY` in `apps/api/.env`; default in development: `change-me-admin-key`). The **Dashboard** tab shows, for any period (last 7 / 30 / 90 days, this year, or your own dates):
+Sign in on the normal login page (**/account**) with the admin account set by `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `apps/api/.env`. The API creates that account on startup (and updates its password if you change it). Once signed in, a dashboard icon appears in the header. Only this one account can open the dashboard. The **Dashboard** tab shows, for any period (last 7 / 30 / 90 days, this year, or your own dates):
 
 - **Key figures:** sales incl. VAT, paid orders, average order, products sold, customers and VAT collected, each compared with the previous period of the same length
 - **Sales per day** (or per month for long periods): hover a bar for the exact numbers, or switch to the table view
@@ -124,7 +124,7 @@ Your company details printed on invoices come from `apps/api/.env`: `COMPANY_NAM
 
 ### Admin tabs for tax
 
-Next to the Dashboard, the admin page (protected by `ADMIN_API_KEY`; **change the default before going live**) has three more tabs:
+Next to the Dashboard, the admin page (admin account only; **use a strong `ADMIN_PASSWORD` before going live**) has three more tabs:
 
 - **Tax summary:** sales excl. VAT, VAT to declare and sales incl. VAT, per month and per year, plus a yearly CSV.
 - **Invoices:** filter by dates, download any PDF, **Export CSV for accountant** (opens in Excel / Google Sheets), and record the EBM receipt number.
@@ -179,7 +179,7 @@ Colours, fonts and radii from the Figma file are in `apps/web/src/app/globals.cs
 - Credit notes for refunds / cancelled paid orders
 - Emails (order confirmation, contact form notifications)
 - Product management in the admin page (it has the dashboard, invoices, tax and cash orders for now)
-- Staff accounts with roles for the admin page (it uses one shared key today)
+- Staff accounts with roles for the admin page (there is one admin account today)
 - Move the login token to an httpOnly cookie before launch
 - Translate product content; native-speaker review of Kinyarwanda
 #   L u m e a  

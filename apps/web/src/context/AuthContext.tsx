@@ -10,7 +10,7 @@ interface AuthContextValue {
   user: User | null;
   token: string | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<User>;
   register: (input: { name: string; email: string; phone?: string; password: string }) => Promise<void>;
   logout: () => void;
 }
@@ -46,6 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem(TOKEN_KEY, s.accessToken);
     setToken(s.accessToken);
     setUser(s.user);
+    return s.user;
   }, []);
 
   const value: AuthContextValue = {
@@ -53,7 +54,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     token,
     loading,
     login: async (email, password) => start(await api.login({ email, password })),
-    register: async (input) => start(await api.register(input)),
+    register: async (input) => {
+      start(await api.register(input));
+    },
     logout: () => {
       localStorage.removeItem(TOKEN_KEY);
       setToken(null);

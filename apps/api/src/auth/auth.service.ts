@@ -1,4 +1,5 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, OnModuleInit, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
@@ -7,11 +8,43 @@ import { User } from '../database/entities';
 import { LoginDto, RegisterDto } from './dto/auth.dto';
 
 @Injectable()
-export class AuthService {
+export class AuthService implements OnModuleInit {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly jwt: JwtService,
+    private readonly config: ConfigService,
   ) {}
+
+  /** The single admin account comes from ADMIN_EMAIL / ADMIN_PASSWORD in .env. */
+  get adminEmail(): string | null {
+    return this.config.get<string>('ADMIN_EMAIL')?.toLowerCase().trim() || null;
+  }
+
+  isAdmin(email: string | null | undefined) {
+    return !!this.adminEmail && email?.toLowerCase() === this.adminEmail;
+  }
+
+  /** Creates the admin account on startup, and keeps its password in sync with .env. */
+  async onModuleInit() {
+    const email = this.adminEmail;
+    const password = this.config.get<string>('ADMIN_PASSWORD');
+    if (!email || !password) {
+      this.logger.warn('ADMIN_EMAIL / ADMIN_PASSWORD not set: nobody can open the admin dashboard.');
+      return;
+    }
+    const existing = await this.users.createQueryBuilder('u').addSelect('u.passwordHash').where('u.email = :email', { email }).getOne();
+    if (existing && (await bcrypt.compare(password, existing.passwordHash))) return;
+    await this.users.save({
+      ...existing,
+      email,
+      name: existing?.name ?? 'LUMEA Admin',
+      phone: existing?.phone ?? null,
+      passwordHash: await bcrypt.hash(password, 10),
+    });
+    this.logger.log(`Admin account ready: ${email}`);
+  }
 
   async register(dto: RegisterDto) {
     const email = dto.email.toLowerCase().trim();
@@ -52,6 +85,6 @@ export class AuthService {
   }
 
   private publicUser(user: User) {
-    return { id: user.id, email: user.email, name: user.name, phone: user.phone };
+    return { id: user.id, email: user.email, name: user.name, phone: user.phone, isAdmin: this.isAdmin(user.email) };
   }
 }

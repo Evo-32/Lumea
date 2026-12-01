@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
-import { FileDown, LogOut, Package } from 'lucide-react';
+import { FileDown, LayoutDashboard, LogOut, Package } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { downloadMyInvoice, errorMessage, getMyOrders } from '@/lib/api';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -25,6 +25,11 @@ export function AccountView() {
         <h2 className="mt-4 font-display text-2xl">{user.name}</h2>
         <p className="text-sm text-muted">{user.email}</p>
         {user.phone && <p className="text-sm text-muted">{user.phone}</p>}
+        {user.isAdmin && (
+          <Link href="/admin" className="btn-primary mt-6 w-full">
+            <LayoutDashboard className="h-4 w-4" /> Business dashboard
+          </Link>
+        )}
         <button type="button" onClick={logout} className="btn-outline mt-6 w-full">
           <LogOut className="h-4 w-4" /> {t('account.signOut')}
         </button>
@@ -107,8 +112,10 @@ function AuthForms() {
     setBusy(true);
     setError('');
     try {
-      if (mode === 'login') await login(form.email, form.password);
-      else await register({ name: form.name, email: form.email, phone: form.phone || undefined, password: form.password });
+      if (mode === 'login') {
+        const signedIn = await login(form.email, form.password);
+        if (signedIn.isAdmin && !next) return router.push('/admin');
+      } else await register({ name: form.name, email: form.email, phone: form.phone || undefined, password: form.password });
       if (next?.startsWith('/')) router.push(next);
     } catch (err) {
       setError(errorMessage(err, t('errors.network')));

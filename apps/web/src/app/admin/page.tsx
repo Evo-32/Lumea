@@ -2,56 +2,51 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
-import { Check, Download, FileDown, KeyRound, LogOut, RefreshCw } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Check, Download, FileDown, LogOut, RefreshCw, ShieldAlert } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 import { adminApi, errorMessage, type Invoice, type TaxSummary } from '@/lib/api';
 import { formatRWF } from '@/lib/format';
 import type { Order } from '@/lib/types';
 import { Dashboard } from '@/components/admin/Dashboard';
 
 /**
- * Internal page for the LUMEA team (English only, not linked from the shop):
+ * Internal page for the LUMEA admin (English only). Only the admin account
+ * (ADMIN_EMAIL in apps/api/.env) can open it; it is linked from the header once signed in:
  * monthly VAT summary, invoice list + CSV export for the accountant,
  * recording EBM receipt numbers, and marking cash-on-delivery orders as paid.
  */
-const KEY_STORAGE = 'lumea:adminKey';
 type Tab = 'dashboard' | 'summary' | 'invoices' | 'unpaid';
 
 export default function AdminPage() {
-  const [key, setKey] = useState<string | null>(null);
-  const [input, setInput] = useState('');
-  const [error, setError] = useState('');
+  const { user, token, loading, logout } = useAuth();
+  const router = useRouter();
   const [tab, setTab] = useState<Tab>('dashboard');
+  const api = useMemo(() => (token ? adminApi(token) : null), [token]);
 
-  useEffect(() => setKey(sessionStorage.getItem(KEY_STORAGE)), []);
+  // Not signed in: go to the normal login page and come back here afterwards.
+  useEffect(() => {
+    if (!loading && !user) router.replace('/account?next=/admin');
+  }, [loading, user, router]);
 
-  const signIn = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    try {
-      await adminApi(input).ping();
-      sessionStorage.setItem(KEY_STORAGE, input);
-      setKey(input);
-    } catch (err) {
-      setError(errorMessage(err));
-    }
-  };
+  if (loading || !user || !api) {
+    return (
+      <div className="container-page py-20">
+        <div className="mx-auto h-64 max-w-3xl animate-pulse rounded-tile bg-surface" />
+      </div>
+    );
+  }
 
-  if (!key) {
+  if (!user.isAdmin) {
     return (
       <div className="container-page flex justify-center py-20">
-        <form onSubmit={signIn} className="card w-full max-w-sm space-y-4">
-          <KeyRound className="h-8 w-8 text-accent" />
-          <h1 className="h-display text-2xl">LUMEA Admin</h1>
-          <label className="block">
-            <span className="label">Admin key</span>
-            <input type="password" className="field" value={input} onChange={(e) => setInput(e.target.value)} required autoComplete="current-password" />
-          </label>
-          <p className="text-xs text-muted">
-            Set it with <code>ADMIN_API_KEY</code> in <code>apps/api/.env</code>.
-          </p>
-          {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-          <button className="btn-primary w-full">Open</button>
-        </form>
+        <div className="card w-full max-w-sm space-y-4 text-center">
+          <ShieldAlert className="mx-auto h-8 w-8 text-accent" />
+          <h1 className="h-display text-2xl">Admins only</h1>
+          <p className="text-sm text-muted">You are signed in as {user.email}, which does not have access to the business dashboard.</p>
+          <Link href="/" className="btn-primary w-full">Back to the shop</Link>
+        </div>
       </div>
     );
   }
@@ -66,12 +61,12 @@ export default function AdminPage() {
         <button
           type="button"
           onClick={() => {
-            sessionStorage.removeItem(KEY_STORAGE);
-            setKey(null);
+            logout();
+            router.replace('/account');
           }}
           className="btn-outline"
         >
-          <LogOut className="h-4 w-4" /> Lock
+          <LogOut className="h-4 w-4" /> Sign out
         </button>
       </div>
 
@@ -97,10 +92,10 @@ export default function AdminPage() {
       </div></div>
 
       <div className="mt-6">
-        {tab === 'dashboard' && <Dashboard api={adminApi(key)} onOpenTab={setTab} />}
-        {tab === 'summary' && <Summary api={adminApi(key)} />}
-        {tab === 'invoices' && <Invoices api={adminApi(key)} />}
-        {tab === 'unpaid' && <Unpaid api={adminApi(key)} />}
+        {tab === 'dashboard' && <Dashboard api={api} onOpenTab={setTab} />}
+        {tab === 'summary' && <Summary api={api} />}
+        {tab === 'invoices' && <Invoices api={api} />}
+        {tab === 'unpaid' && <Unpaid api={api} />}
       </div>
     </div>
   );
